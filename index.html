@@ -3,31 +3,543 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estrela Cadente — Radiante Estúdio</title>
-<meta name="description" content="Estrela Cadente é a game engine leve e moderna da Radiante Estúdio, em desenvolvimento.">
+<meta name="color-scheme" content="dark">
+<title>Estrela Cadente — engine de jogos da Radiante</title>
+<meta name="description" content="Estrela Cadente é a engine de jogos 2D e 3D da Radiante, escrita do zero em C++20. Em desenvolvimento.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Archivo:ital,wdth,wght@0,100,400;0,100,500;0,100,600;1,125,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0A0A0A; color:#ECECEC; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-         min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-         text-align:center; padding:2rem 1.25rem; }
-  img.logo { width:min(340px,72vw); height:auto; margin-bottom:2.2rem; }
-  h1 { font-size:clamp(1.6rem,4.5vw,2.4rem); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
-  p.tag { margin-top:.9rem; font-size:.85rem; letter-spacing:.32em; text-transform:uppercase; color:#9A9A9A; }
-  p.desc { margin-top:1.6rem; max-width:34rem; line-height:1.65; color:#C9C9C9; font-size:1rem; }
-  p.status { margin-top:2rem; font-size:.8rem; letter-spacing:.22em; text-transform:uppercase; color:#7A7A7A; }
-  footer { margin-top:3.2rem; font-size:.85rem; color:#7A7A7A; }
-  footer a { color:#ECECEC; text-decoration:none; border-bottom:1px solid #444; padding-bottom:2px; }
-  footer a:hover { border-color:#ECECEC; }
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0b;--bg2:#101010;--panel:#161616;
+  --ink:#ECECEC;--muted:#b9b9b9;--faint:#8f8f8f;
+  --amber:#F5A524;--amber-dim:rgba(245,165,36,.14);--amber-line:rgba(245,165,36,.3);
+  --line:rgba(236,236,236,.16);--soft:rgba(236,236,236,.09);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--ink);color:#0b0b0b}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:16px;top:-60px;z-index:50;background:var(--ink);color:#0b0b0b;font-weight:600;padding:10px 16px;border-radius:8px;text-decoration:none}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* topo */
+header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.marca .sim{height:26px;width:auto}
+.marca .wm{height:12px;width:auto}
+nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:.95rem;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav a:hover{color:var(--ink);background:var(--soft)}
+nav a.radiante:hover{color:var(--amber);background:var(--amber-dim)}
+.idioma{display:inline-flex;align-items:center;margin-left:8px;font-family:"IBM Plex Mono",monospace}
+.idioma button{appearance:none;background:none;border:0;cursor:pointer;font:inherit;font-size:.85rem;letter-spacing:.06em;color:var(--faint);padding:8px 6px;min-height:40px}
+.idioma button:hover{color:var(--ink)}
+.idioma button.on{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:6px}
+.idioma span{color:var(--faint);font-size:.8rem}
+@media(max-width:760px){
+  header{flex-wrap:wrap;row-gap:4px}
+  nav{margin-left:auto}
+  nav a{padding:8px 6px;font-size:.86rem}
+  nav .opt{display:none}
+}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,96px) 0 clamp(64px,10vw,120px)}
+#ceu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .grade{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .grade{grid-template-columns:minmax(0,1fr)}.palco{order:-1;max-width:520px}}
+.tag{margin:0 0 22px;font-family:Archivo,sans-serif;font-style:italic;font-stretch:125%;font-weight:500;font-size:.82rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;width:min(560px,100%)}
+h1 svg{display:block;width:100%;height:auto}
+.frase{font-size:clamp(1.25rem,3vw,1.6rem);line-height:1.35;margin:30px 0 0;max-width:30ch;font-weight:500}
+.apoio{color:var(--muted);margin:16px 0 0;max-width:52ch}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.botao{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:1rem;transition:transform .15s,background .15s,border-color .15s}
+.botao:hover{transform:translateY(-1px)}
+.botao.pri{background:var(--ink);color:#0b0b0b}
+.botao.pri:hover{background:#fff}
+.botao.sec{border:1px solid var(--line);background:rgba(17,17,17,.6)}
+.botao.sec:hover{border-color:rgba(236,236,236,.4)}
+.botao.amb{border:1px solid var(--amber-line);background:rgba(17,17,17,.6)}
+.botao.amb:hover{border-color:var(--amber);color:var(--amber)}
+.ficha{margin:26px 0 0;font-size:.82rem;color:var(--faint)}
+.palco{position:relative;width:100%}
+.palco svg{display:block;width:100%;height:auto}
+.rever{position:absolute;right:0;bottom:0;appearance:none;border:1px solid var(--soft);background:rgba(11,11,11,.7);color:var(--faint);font:500 .8rem "IBM Plex Mono",monospace;padding:0 14px;min-height:40px;border-radius:999px;cursor:pointer}
+.rever:hover{color:var(--ink);border-color:var(--line)}
+
+/* seções */
+section.faixa{padding:clamp(64px,10vw,110px) 0;border-top:1px solid var(--soft)}
+section.alt{background:var(--bg2)}
+.rotulo{font-family:"IBM Plex Mono",monospace;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.rotulo::after{content:"";height:1px;flex:1;background:var(--line)}
+h2{font-family:Sora,sans-serif;font-size:clamp(2rem,5vw,3rem);line-height:1.08;letter-spacing:-.015em;margin:0;font-weight:700;max-width:22ch}
+h3{font-family:Sora,sans-serif;font-size:1.1rem;font-weight:600;margin:0 0 4px}
+.lead{color:var(--muted);margin:18px 0 0;max-width:58ch}
+.lead strong{color:var(--ink);font-weight:600}
+.duas{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,76px);align-items:start}
+@media(max-width:820px){.duas{grid-template-columns:minmax(0,1fr)}}
+
+.status{display:inline-flex;align-items:center;gap:8px;font:.82rem "IBM Plex Mono",monospace;color:var(--ink);border:1px solid var(--line);background:var(--soft);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:p 2.2s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+
+ul.lista{list-style:none;margin:0;padding:0}
+ul.lista li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 2px;border-top:1px solid var(--soft);align-items:baseline}
+ul.lista li:last-child{border-bottom:1px solid var(--soft)}
+ul.lista .n{font:.82rem "IBM Plex Mono",monospace;color:var(--faint)}
+ul.lista p{margin:0;color:var(--muted);font-size:.97rem}
+
+/* recursos em grade */
+.recursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px;background:var(--soft);border:1px solid var(--soft);border-radius:18px;overflow:hidden;margin-top:44px}
+.recursos div{background:var(--bg);padding:26px 24px 28px}
+.recursos .n{display:block;font:.8rem "IBM Plex Mono",monospace;color:var(--faint);margin-bottom:14px}
+.recursos p{margin:0;color:var(--muted);font-size:.95rem}
+.provas{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:36px}
+.provas b{display:block;font:700 clamp(1.7rem,4vw,2.4rem)/1.1 Sora,sans-serif}
+.provas span{color:var(--faint);font-size:.9rem}
+
+/* editor */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chips code{font:.85rem "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
+kbd{font:.8rem "IBM Plex Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--ink);white-space:nowrap}
+
+/* código */
+.codigo{background:#070707;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.codigo .barra{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 18px;border-bottom:1px solid var(--soft);font:.8rem "IBM Plex Mono",monospace;color:var(--faint)}
+.codigo button{appearance:none;border:1px solid var(--soft);background:none;color:var(--muted);font:inherit;border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer}
+.codigo button:hover{color:var(--ink);border-color:var(--line)}
+pre{margin:0;padding:20px 22px;overflow-x:auto;font:12.5px/1.7 "IBM Plex Mono",monospace;color:#d6d6d6}
+pre .c{color:#7d7d7d}pre .k{color:#ffffff;font-weight:500}pre .s{color:#bdbdbd}pre .t{color:#ECECEC;text-decoration:underline;text-decoration-color:rgba(236,236,236,.25);text-underline-offset:3px}
+
+#codigo .duas{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+@media(max-width:820px){#codigo .duas{grid-template-columns:minmax(0,1fr)}}
+/* trajetória */
+.progresso{margin-top:40px}
+.progresso .trilho{position:relative;height:6px;border-radius:999px;background:var(--soft)}
+.progresso .feito{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,rgba(236,236,236,0),var(--ink))}
+.progresso .agora{position:absolute;top:50%;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:var(--amber);border-radius:2px}
+.progresso .legenda{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font:.8rem "IBM Plex Mono",monospace;color:var(--faint)}
+.fases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,56px);margin-top:44px}
+@media(max-width:760px){.fases{grid-template-columns:minmax(0,1fr)}}
+.fases h3{font:500 .82rem "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 6px}
+.fases h3.prox{color:var(--amber)}
+.fase{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--soft);align-items:baseline}
+.fase .f{font:.82rem "IBM Plex Mono",monospace;color:var(--faint)}
+.fase.prox .f{color:var(--amber)}
+.fase small{display:block;color:var(--faint);font-size:.85rem}
+
+/* radiante */
+.radiante-sec .duas{align-items:center}
+.radiante-sec svg.sim{width:min(260px,60%);height:auto;display:block}
+.radiante-sec .rotulo{color:var(--amber)}
+.radiante-sec .rotulo::after{background:var(--amber-line)}
+
+/* rodapé */
+footer{border-top:1px solid var(--soft);background:var(--bg2);padding:44px 0}
+.rodape{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.rodape .marca .sim{height:30px}
+.rodape .marca .wm{height:13px}
+.rodape .por{color:var(--muted);font-size:.95rem}
+.rodape .por a{color:var(--ink);text-decoration-color:var(--amber-line);text-underline-offset:4px}
+.rodape .por a:hover{color:var(--amber)}
+.notas{margin:26px 0 0;display:grid;gap:4px;color:var(--faint);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <img class="logo" src="logo.svg" alt="Estrela Cadente">
-  <h1>Estrela Cadente</h1>
-  <p class="tag">Made under a falling star</p>
-  <p class="desc">A game engine leve e moderna da Radiante Estúdio, escrita em C++.
-     Estamos construindo nossos primeiros jogos com ela.</p>
-  <p class="status">Em desenvolvimento</p>
-  <footer>Uma engine da <a href="https://estudioradiante.com.br">Radiante Estúdio</a></footer>
+<a class="skip" href="#conteudo" data-i18n="pular">Pular para o conteúdo</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="band"><rect x="-60" y="-7.5" width="220" height="115"/></clipPath>
+    <symbol id="wordmark" viewBox="0 -12 1242 124">
+      <g fill="none" stroke="#ECECEC" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="10" transform="translate(34.3,0) skewX(-12)">
+        <path d="M58,0 H0 V100 H58 M22,50 H52"/>
+        <g transform="translate(84,0)"><path d="M58,18 C53,1.5 42,-2.5 30,-2.5 C13,-2.5 3,10 3,26 C3,43 18,47 30,50 C44,53 59,57 59,75 C59,91 47,102.5 30,102.5 C16,102.5 5,95 0,83"/></g>
+        <g transform="translate(162,0)"><path d="M0,0 H62 M31,0 V107.5"/></g>
+        <g transform="translate(244,0)" clip-path="url(#band)"><path d="M0,107.5 V0 H33 C51,0 59,12 59,28 C59,44 51,56 33,56 H0 M30,56 L64,120"/></g>
+        <g transform="translate(330,0)"><path d="M58,0 H0 V100 H58 M22,50 H52"/></g>
+        <g transform="translate(420,0)"><path d="M0,-7.5 V100 H54"/></g>
+        <g transform="translate(494,0)" clip-path="url(#band)"><path d="M-4,120 L35,-20 L74,120"/></g>
+        <g transform="translate(620,0)"><path d="M60,18 C54,6 44,-2.5 32,-2.5 C12,-2.5 0,20 0,50 C0,80 12,102.5 32,102.5 C44,102.5 54,94 60,82"/></g>
+        <g transform="translate(700,0)" clip-path="url(#band)"><path d="M-4,120 L35,-20 L74,120"/></g>
+        <g transform="translate(798,0)"><path d="M0,0 V100 H24 C48,100 60,80 60,50 C60,20 48,0 24,0 Z"/></g>
+        <g transform="translate(888,0)"><path d="M58,0 H0 V100 H58 M22,50 H52"/></g>
+        <g transform="translate(978,0)" clip-path="url(#band)"><path d="M0,107.5 V-20 L60,120 V-7.5"/></g>
+        <g transform="translate(1056,0)"><path d="M0,0 H62 M31,0 V107.5"/></g>
+        <g transform="translate(1138,0)"><path d="M58,0 H0 V100 H58 M22,50 H52"/></g>
+      </g>
+    </symbol>
+    <symbol id="logo" viewBox="-81.64 -47.08 157.64 94.16">
+      <g transform="skewX(-12)" fill="#ECECEC">
+        <path d="M-70,-35.5 L34,-43 L34,-25 L-70,-32.5 Z"/>
+        <path d="M-44,-1.5 L24,-7.47 Q36.79,-8.6 39.43,-12.97 Q43.13,-19.07 44,-28 Q46.5,-2.5 72,0 Q46.5,2.5 44,28 Q43.13,19.07 39.43,12.97 Q36.79,8.6 24,7.47 L-44,1.5 Z"/>
+        <path d="M-70,32.5 L34,25 L34,43 L-70,35.5 Z"/>
+      </g>
+    </symbol>
+    <symbol id="radiante" viewBox="-31.4 49 123.2 133.5">
+      <g fill="#ECECEC"><path d="M50.3,92.7 L-15.9,165.3 L-15.5,179.4 L-1.7,176.4 L52.7,94.6 Z"/><path d="M60.9,102.8 L39.8,169.8 L44.7,179.5 L53.4,172.9 L63.8,103.5 Z"/><path d="M39.0,84.1 L-24.1,110.1 L-28.4,120.1 L-17.7,122.5 L40.4,86.8 Z"/><path d="M75.8,111.6 L79.0,149.7 L84.9,154.7 L88.8,147.9 L78.8,111.1 Z"/><path d="M28.0,71.4 L-10.2,70.6 L-15.8,76.0 L-9.5,80.6 L28.2,74.4 Z"/></g>
+      <path d="M70.0,52.0 L73.6,66.4 L88.0,70.0 L73.6,73.6 L70.0,88.0 L66.4,73.6 L52.0,70.0 L66.4,66.4 Z" fill="#F5A524"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <a class="marca" href="#topo" aria-label="Estrela Cadente — início" data-i18n-aria="inicio">
+      <svg class="sim" viewBox="0 0 157.64 94.16" aria-hidden="true"><use href="#logo" width="157.64" height="94.16"/></svg>
+      <svg class="wm" viewBox="0 0 1242 124" aria-hidden="true"><use href="#wordmark" width="1242" height="124"/></svg>
+    </a>
+    <nav aria-label="Navegação principal" data-i18n-aria="navPrincipal">
+      <a href="#recursos" data-i18n="navRecursos">Recursos</a>
+      <a class="opt" href="#editor">Editor</a>
+      <a class="opt" href="#codigo" data-i18n="navCodigo">Código</a>
+      <a href="#trajetoria" data-i18n="navTrajetoria">Trajetória</a>
+      <a class="radiante" href="https://estudioradiante.com.br" rel="noopener">Radiante <span aria-hidden="true">↗</span></a>
+      <span class="idioma" role="group" aria-label="Idioma" data-i18n-aria="idioma">
+        <button type="button" class="on" data-lang="pt" aria-pressed="true" lang="pt-BR">PT</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </span>
+    </nav>
+  </header>
+</div>
+
+<main id="conteudo">
+  <section class="hero" id="topo" aria-labelledby="titulo">
+    <canvas id="ceu" aria-hidden="true"></canvas>
+    <div class="wrap grade">
+      <div>
+        <p class="tag" data-i18n="tag">Feito sob uma estrela cadente</p>
+        <h1 id="titulo"><span class="sr">Estrela Cadente</span><svg viewBox="0 0 1242 124" aria-hidden="true"><use href="#wordmark" width="1242" height="124"/></svg></h1>
+        <p class="frase" data-i18n="frase">A engine de jogos 2D e 3D da Radiante, escrita do zero em C++20.</p>
+        <p class="apoio" data-i18n="apoio">Leve, direta e feita sob medida: editor próprio, cena com ECS, assets assíncronos e áudio 3D. É sobre ela que os jogos do estúdio vão nascer.</p>
+        <div class="acoes">
+          <a class="botao pri" href="#recursos" data-i18n="botaoRecursos">Conhecer os recursos</a>
+          <a class="botao sec" href="#trajetoria" data-i18n="botaoTrajetoria">Ver a trajetória</a>
+        </div>
+        <p class="ficha mono" data-i18n="ficha">Em desenvolvimento · Windows x64 · ainda não lançada</p>
+      </div>
+      <div class="palco">
+        <svg id="palco" viewBox="0 0 640 440" role="img" aria-label="Uma estrela cadente cai e vira o logo da Estrela Cadente" data-i18n-aria="palco">
+          <defs>
+            <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <mask id="m0" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect id="r0" x="-100" y="-60" width="140" height="120" fill="url(#g0)"/></mask>
+            <mask id="m1" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="url(#g1)"/></mask>
+            <mask id="m2" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="url(#g2)"/></mask>
+            <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#ececec" stop-opacity=".25"/><stop offset="1" stop-color="#ececec" stop-opacity="0"/></radialGradient>
+            <linearGradient id="cauda" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ececec" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+          </defs>
+          <g id="meteoro" opacity="0"><path id="mcauda" fill="url(#cauda)"/></g>
+          <g transform="translate(300 230) scale(2.9)">
+            <circle id="halo1" cx="44" cy="0" r="40" fill="url(#halo)" opacity="0"/>
+            <use id="brilho" href="#marca" filter="url(#blur)" opacity="0"/>
+            <g id="marca" transform="skewX(-12)" fill="#ECECEC">
+              <path mask="url(#m1)" d="M-70,-35.5 L34,-43 L34,-25 L-70,-32.5 Z"/>
+              <path mask="url(#m0)" d="M-44,-1.5 L24,-7.47 Q36.79,-8.6 39.43,-12.97 Q43.13,-19.07 44,-28 Q46.5,-2.5 72,0 Q46.5,2.5 44,28 Q43.13,19.07 39.43,12.97 Q36.79,8.6 24,7.47 L-44,1.5 Z"/>
+              <path mask="url(#m2)" d="M-70,32.5 L34,25 L34,43 L-70,35.5 Z"/>
+              <path id="estrela" d="M44,-28 Q46.5,-2.5 72,0 Q46.5,2.5 44,28 Q41.5,2.5 16,0 Q41.5,-2.5 44,-28 Z"/>
+            </g>
+          </g>
+        </svg>
+        <button class="rever" id="rever" type="button" data-i18n="rever">Ver de novo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa alt" id="engine" aria-labelledby="t-engine">
+    <div class="wrap duas">
+      <div>
+        <p class="rotulo" data-i18n="rotuloEngine">A engine</p>
+        <span class="status"><i aria-hidden="true"></i><span data-i18n="status">Em desenvolvimento</span></span>
+        <h2 id="t-engine" data-i18n="tEngine">Feita para conhecer cada camada</h2>
+      </div>
+      <div>
+        <p class="lead" style="margin-top:0" data-i18n="engine1">A Estrela Cadente é a engine própria da <strong>Radiante</strong>. Em vez de adaptar as ideias ao que uma engine pronta permite, o estúdio escreve a sua, do renderer ao editor, para que cada jogo nasça numa base <strong>leve, moderna</strong> e sem camadas que não servem ao jogo.</p>
+        <p class="lead" data-i18n="engine2">Ela está em desenvolvimento ativo e ainda não foi lançada publicamente. Tudo o que está listado abaixo já roda hoje, com testes automáticos em cada sistema, e é posto à prova na arena hack'n slash que acompanha o código.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" id="recursos" aria-labelledby="t-recursos">
+    <div class="wrap">
+      <p class="rotulo" data-i18n="rotuloRecursos">Recursos</p>
+      <h2 id="t-recursos" data-i18n="tRecursos">O que já funciona</h2>
+      <div class="recursos" id="listaRecursos"></div>
+      <div class="provas">
+        <div><b>C++20</b><span data-i18n="prova1">escrito do zero</span></div>
+        <div><b>17</b><span data-i18n="prova2">fases concluídas</span></div>
+        <div><b>PT · EN</b><span data-i18n="prova3">editor bilíngue</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa alt" id="editor" aria-labelledby="t-editor">
+    <div class="wrap duas">
+      <div>
+        <p class="rotulo">Editor</p>
+        <h2 id="t-editor" data-i18n="tEditor">Editar parada, jogar cadente</h2>
+        <p class="lead" data-i18n="editor1">No editor a estrela está parada. Aperte jogar e ela cai: a cena ganha uma moldura clara e o jogo roda ali mesmo, numa cópia que some no parar. A cena editada volta exatamente como estava.</p>
+        <div class="chips"><code>.estrela</code><code>.cadente</code></div>
+        <p class="lead" style="font-size:.92rem" data-i18n="editor2">Projeto e cena: o nome da engine, na ordem em que um jogo é aberto.</p>
+      </div>
+      <ul class="lista" id="listaEditor"></ul>
+    </div>
+  </section>
+
+  <section class="faixa" id="codigo" aria-labelledby="t-codigo">
+    <div class="wrap duas">
+      <div>
+        <p class="rotulo" data-i18n="rotuloCodigo">Código</p>
+        <h2 id="t-codigo" data-i18n="tCodigo">Código direto ao ponto</h2>
+        <p class="lead" data-i18n="codigo1">O jogo é uma DLL. Entidades são handles, componentes são structs simples, e um único <strong>Reflect</strong> diz ao editor o que mostrar e ao arquivo de cena o que guardar.</p>
+        <p class="lead" data-i18n="codigo2">Este é o código que o editor gera ao criar o código de um projeto novo.</p>
+      </div>
+      <div class="codigo">
+        <div class="barra"><span>code/Game.cpp</span><button type="button" id="copiar" data-i18n="copiar">Copiar</button></div>
+<pre id="fonte"><span class="c" data-i18n="cm1">// Um exemplo: as entidades que o têm giram.</span>
+<span class="k">struct</span> <span class="t">Spin</span>
+{
+    Float32 Speed = <span class="s">90.0f</span>; <span class="c" data-i18n="cm2">// graus por segundo</span>
+};
+
+<span class="c" data-i18n="cm3">// O que o editor mostra e o arquivo de cena guarda.</span>
+<span class="k">void</span> Reflect(FieldVisitor&amp; visitor, Spin&amp; spin) { visitor.Field(<span class="s">"Speed"</span>, spin.Speed); }
+
+<span class="k">class</span> <span class="t">GameCode</span> <span class="k">final</span> : <span class="k">public</span> Game
+{
+<span class="k">public</span>:
+    <span class="k">void</span> RegisterComponents(ComponentRegistry&amp; registry) <span class="k">override</span>
+    {
+        registry.Register&lt;Spin&gt;(<span class="s">"MeuJogo.Spin"</span>);
+    }
+
+    <span class="k">void</span> OnFixedUpdate(GameContext&amp; context, Float32 deltaTime) <span class="k">override</span>
+    {
+        context.World.View&lt;Spin, TransformComponent&gt;(
+            [deltaTime](EntityId, Spin&amp; spin, TransformComponent&amp; transform)
+            {
+                transform.Rotation.Y += spin.Speed * deltaTime;
+            });
+    }
+};
+
+EC_GAME_MODULE(MeuJogoGame::GameCode)</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa alt" id="trajetoria" aria-labelledby="t-traj">
+    <div class="wrap">
+      <p class="rotulo" data-i18n="rotuloTraj">Trajetória</p>
+      <h2 id="t-traj" data-i18n="tTraj">De onde a estrela veio e para onde ela vai</h2>
+      <div class="progresso" aria-hidden="true">
+        <div class="trilho"><div class="feito" style="width:83%"></div><div class="agora" style="left:83%"></div></div>
+        <div class="legenda"><span data-i18n="legIni">Fase 1</span><span data-i18n="legAgora">Fase 18, agora</span><span data-i18n="legFim">Fase 21</span></div>
+      </div>
+      <div class="fases">
+        <div><h3 data-i18n="concluido">Concluído</h3><div id="feitas"></div></div>
+        <div><h3 class="prox" data-i18n="aSeguir">Agora e a seguir</h3><div id="proximas"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa radiante-sec" id="radiante" aria-labelledby="t-rad">
+    <div class="wrap duas">
+      <svg class="sim" viewBox="0 0 123.2 133.5" aria-hidden="true"><use href="#radiante" width="123.2" height="133.5"/></svg>
+      <div>
+        <p class="rotulo" data-i18n="rotuloRad">Quem faz</p>
+        <h2 id="t-rad" data-i18n="tRad">Toda estrela cadente vem de um radiante</h2>
+        <p class="lead" data-i18n="rad1">Na astronomia, o radiante é o ponto do céu de onde parecem sair as estrelas cadentes de uma chuva de meteoros. A <strong>Radiante</strong> é o estúdio; a Estrela Cadente e os jogos são o que sai dele.</p>
+        <div class="acoes"><a class="botao amb" href="https://estudioradiante.com.br" rel="noopener"><span data-i18n="botaoRad">Conhecer a Radiante</span> <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="rodape">
+      <a class="marca" href="#topo" aria-label="Estrela Cadente — início" data-i18n-aria="inicio">
+        <svg class="sim" viewBox="0 0 157.64 94.16" aria-hidden="true"><use href="#logo" width="157.64" height="94.16"/></svg>
+        <svg class="wm" viewBox="0 0 1242 124" aria-hidden="true"><use href="#wordmark" width="1242" height="124"/></svg>
+      </a>
+      <p class="por" style="margin:0"><span data-i18n="por">por</span> <a href="https://estudioradiante.com.br" rel="noopener">Radiante</a> · estudioradiante.com.br</p>
+    </div>
+    <div class="notas mono">
+      <span data-i18n="fmod">Áudio: FMOD Studio por Firelight Technologies Pty Ltd.</span>
+      <span data-i18n="marcas">O nome, o logo e o wordmark da Estrela Cadente não fazem parte da licença do código.</span>
+      <span>© 2026 Radiante</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s);
+
+/* ---------- conteúdo (PT / EN) ---------- */
+const recursos={
+ pt:[
+  ['Editor próprio','Hierarquia, inspetor, gizmo, desfazer e refazer, jogar dentro do editor e recarregar o código do jogo sem fechá-lo.'],
+  ['Renderização 2D e 3D','OpenGL com luz direcional e até quatro luzes pontuais, texturas com mipmaps, MSAA e viewport HiDPI. Malhas OBJ.'],
+  ['Cena e ECS','Entidades com id geracional, componentes em pools, View com Without, hierarquia com transformações relativas ao pai.'],
+  ['Cenas em arquivo','Cenas em JSON pelo Reflect de cada componente. IDs estáveis, componentes desconhecidos preservados, arquivo ruim não estraga a cena.'],
+  ['Assets assíncronos','Decodificação em workers e envio à GPU na thread principal, com um placeholder até o asset ficar pronto.'],
+  ['Job system e profiler','Pool de workers e ParallelFor; escopos e contadores gravados como Chrome trace, para abrir no Perfetto.'],
+  ['Áudio 3D','FMOD Studio com fontes e ouvinte como componentes, posição 3D e barramentos. Sem as DLLs, vira silêncio seguro.'],
+  ['O jogo como DLL','O mesmo jogo roda no editor e no seu próprio executável. Compile, e o editor carrega o código novo sem perder a cena.']
+ ],
+ en:[
+  ['Its own editor','Hierarchy, inspector, gizmo, undo and redo, playing inside the editor and reloading the game code without closing it.'],
+  ['2D and 3D rendering','OpenGL with a directional light and up to four point lights, mipmapped textures, MSAA and a HiDPI viewport. OBJ meshes.'],
+  ['Scene and ECS','Entities with generational ids, components in pools, View with Without, a hierarchy with parent-relative transforms.'],
+  ['Scenes on disk','Scenes in JSON through each component\'s Reflect. Stable ids, unknown components kept, a bad file never breaks the scene.'],
+  ['Asynchronous assets','Decoded on workers and uploaded to the GPU on the main thread, with a placeholder until the asset is ready.'],
+  ['Job system and profiler','A worker pool and ParallelFor; scopes and counters recorded as a Chrome trace, to open in Perfetto.'],
+  ['3D audio','FMOD Studio with sources and listener as components, 3D positions and buses. Without its DLLs it stays safely silent.'],
+  ['The game as a DLL','The same game runs in the editor and in its own executable. Build it, and the editor loads the new code without losing the scene.']
+ ]};
+const editor={
+ pt:[
+  ['Jogar, pausar, passo, parar','<kbd>Ctrl+P</kbd> joga e para. O jogo só recebe o mouse depois de um clique na cena; <kbd>Shift+Esc</kbd> devolve.'],
+  ['Compilar sem sair','<kbd>Ctrl+B</kbd> compila o código do jogo com o MSBuild enquanto você continua editando. Os erros caem no console.'],
+  ['Um gizmo que é uma estrela','Mover, girar e escalar com eixos que afinam como rastros. Arrastado, ele vira uma estrela cadente.'],
+  ['Nada se perde','Antes de jogar e de recarregar o código, o editor guarda uma cópia da cena para recuperar depois de uma queda.']
+ ],
+ en:[
+  ['Play, pause, step, stop','<kbd>Ctrl+P</kbd> plays and stops. The game gets the mouse only after a click in the scene; <kbd>Shift+Esc</kbd> gives it back.'],
+  ['Build without leaving','<kbd>Ctrl+B</kbd> builds the game code with MSBuild while you keep editing. Errors land in the console.'],
+  ['A gizmo that is a star','Move, rotate and scale with axes that taper like trails. While dragged, it becomes a falling star.'],
+  ['Nothing is lost','Before playing and before reloading code, the editor keeps a copy of the scene to recover after a crash.']
+ ]};
+const feitas={
+ pt:[['Fase 1–7','Renderer 2D e 3D, malhas OBJ, HiDPI, luzes pontuais'],['Fase 8–9','Protótipo hack\'n slash e áudio com FMOD'],['Fase 10–13','Cena, ECS e áudio por componentes, inclusive 3D'],['Fase 14–15','Job system, profiler e sistema de assets'],['Fase 16–17','Grafo de cena, reflexão e serialização']],
+ en:[['Phase 1–7','2D and 3D renderer, OBJ meshes, HiDPI, point lights'],['Phase 8–9','Hack\'n slash prototype and FMOD audio'],['Phase 10–13','Scene, ECS and component audio, 3D included'],['Phase 14–15','Job system, profiler and asset system'],['Phase 16–17','Scene graph, reflection and serialization']]};
+const proximas={
+ pt:[['Fase 18','Editor','Em andamento: editar, salvar, jogar e recarregar código já funcionam'],['Fase 19','Arquitetura do renderer','Materiais, fila de render e instancing'],['Fase 20','Importação glTF','Modelos completos, com materiais e hierarquia'],['Fase 21','Pronta para distribuição','Pacote, avisos de terceiros e áudio sem FMOD']],
+ en:[['Phase 18','Editor','In progress: editing, saving, playing and code reload already work'],['Phase 19','Renderer architecture','Materials, a render queue and instancing'],['Phase 20','glTF import','Complete models, with materials and hierarchy'],['Phase 21','Ready to ship','A package, third-party notices and audio without FMOD']]};
+const ingles={
+ pular:'Skip to content',inicio:'Estrela Cadente — home',navPrincipal:'Main navigation',idioma:'Language',
+ navRecursos:'Features',navCodigo:'Code',navTrajetoria:'Trajectory',
+ tag:'Made under a falling star',
+ frase:'Radiante\'s 2D and 3D game engine, written from scratch in C++20.',
+ apoio:'Light, direct and made to measure: its own editor, an ECS scene, asynchronous assets and 3D audio. The studio\'s games will be born on it.',
+ botaoRecursos:'See the features',botaoTrajetoria:'See the trajectory',
+ ficha:'In development · Windows x64 · not released yet',
+ palco:'A falling star lands and becomes the Estrela Cadente logo',rever:'Play again',
+ rotuloEngine:'The engine',status:'In development',tEngine:'Made to know every layer',
+ engine1:'Estrela Cadente is <strong>Radiante</strong>\'s own engine. Instead of fitting ideas to what an off-the-shelf engine allows, the studio writes its own, from the renderer to the editor, so that every game is born on a <strong>light, modern</strong> base with no layers that don\'t serve the game.',
+ engine2:'It is in active development and has not been released publicly. Everything listed below runs today, with automated tests in every system, and is put to work in the hack\'n slash arena that ships with the code.',
+ rotuloRecursos:'Features',tRecursos:'What already works',
+ prova1:'written from scratch',prova2:'phases complete',prova3:'bilingual editor',
+ tEditor:'Edit at rest, play falling',
+ editor1:'In the editor the star is at rest. Press play and it falls: the scene gets a light frame and the game runs right there, on a copy that disappears on stop. The edited scene comes back exactly as it was.',
+ editor2:'Project and scene: the engine\'s name, in the order a game is opened.',
+ rotuloCodigo:'Code',tCodigo:'Code that gets to the point',
+ codigo1:'The game is a DLL. Entities are handles, components are plain structs, and a single <strong>Reflect</strong> tells the editor what to show and the scene file what to keep.',
+ codigo2:'This is the code the editor writes when it creates the code of a new project.',
+ copiar:'Copy',cm1:'// An example: entities that have it turn around.',cm2:'// degrees per second',cm3:'// What the editor shows and the scene file keeps.',
+ rotuloTraj:'Trajectory',tTraj:'Where the star came from and where it is going',
+ legIni:'Phase 1',legFim:'Phase 21',legAgora:'Phase 18, now',concluido:'Done',aSeguir:'Now and next',
+ rotuloRad:'Who makes it',tRad:'Every falling star comes from a radiant',
+ rad1:'In astronomy, the radiant is the point in the sky that the shooting stars of a meteor shower seem to come from. <strong>Radiante</strong> is the studio; Estrela Cadente and the games are what comes out of it.',
+ botaoRad:'Meet Radiante',por:'by',
+ fmod:'Audio: FMOD Studio by Firelight Technologies Pty Ltd.',
+ marcas:'The Estrela Cadente name, logo and wordmark are not part of the code\'s license.'
+};
+
+function preencher(l){
+ $('listaRecursos').innerHTML=recursos[l].map(([t,d],i)=>`<div><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+ $('listaEditor').innerHTML=editor[l].map(([t,d],i)=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+ $('feitas').innerHTML=feitas[l].map(([f,t])=>`<div class="fase"><span class="f">${f}</span><span>${t}</span></div>`).join('');
+ $('proximas').innerHTML=proximas[l].map(([f,t,d])=>`<div class="fase prox"><span class="f">${f}</span><span>${t}<small>${d}</small></span></div>`).join('');
+}
+
+const guardados=[];
+document.querySelectorAll('[data-i18n]').forEach(el=>guardados.push({el,k:el.dataset.i18n,o:el.innerHTML,w:(e,v)=>e.innerHTML=v}));
+document.querySelectorAll('[data-i18n-aria]').forEach(el=>guardados.push({el,k:el.dataset.i18nAria,o:el.getAttribute('aria-label'),w:(e,v)=>e.setAttribute('aria-label',v)}));
+const botoes=document.querySelectorAll('.idioma button');
+let lingua='pt';
+function aplicar(l){
+ lingua=l;
+ document.documentElement.lang=l==='en'?'en':'pt-BR';
+ guardados.forEach(g=>g.w(g.el,l==='en'&&ingles[g.k]?ingles[g.k]:g.o));
+ botoes.forEach(b=>{const on=b.dataset.lang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ preencher(l);
+ try{localStorage.setItem('ec-lingua',l)}catch(e){}
+}
+botoes.forEach(b=>b.addEventListener('click',()=>aplicar(b.dataset.lang)));
+let salva=null;try{salva=localStorage.getItem('ec-lingua')}catch(e){}
+aplicar(salva==='en'?'en':'pt');
+
+$('copiar').addEventListener('click',async()=>{
+ const b=$('copiar');
+ try{await navigator.clipboard.writeText($('fonte').textContent);b.textContent=lingua==='en'?'Copied':'Copiado'}
+ catch(e){b.textContent=lingua==='en'?'Select and copy':'Selecione e copie'}
+ setTimeout(()=>b.textContent=lingua==='en'?'Copy':'Copiar',1800);
+});
+
+const reduzido=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- céu ---------- */
+const ceu=$('ceu'),ctx=ceu.getContext('2d');
+let estrelas=[],rafCeu=null;
+function dimensionar(){
+ const p=ceu.parentElement,d=Math.min(devicePixelRatio||1,2);
+ ceu.width=p.clientWidth*d;ceu.height=p.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);
+ const q=Math.round(p.clientWidth*p.clientHeight/12000);
+ estrelas=Array.from({length:q},()=>({x:Math.random()*p.clientWidth,y:Math.random()*p.clientHeight,r:Math.random()*1.2+.3,f:Math.random()*6.28,v:.4+Math.random()*.9}));
+}
+function desenharCeu(t){
+ const p=ceu.parentElement;ctx.clearRect(0,0,p.clientWidth,p.clientHeight);
+ for(const e of estrelas){const b=reduzido?.5:.3+.4*(.5+.5*Math.sin(e.f+t*.001*e.v));ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,6.283);ctx.fillStyle=`rgba(236,236,236,${b*.8})`;ctx.fill()}
+ if(!reduzido)rafCeu=requestAnimationFrame(desenharCeu);
+}
+dimensionar();reduzido?desenharCeu(0):rafCeu=requestAnimationFrame(desenharCeu);
+let tm=null;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{dimensionar();if(reduzido)desenharCeu(0)},180)});
+document.addEventListener('visibilitychange',()=>{if(reduzido)return;if(document.hidden){cancelAnimationFrame(rafCeu);rafCeu=null}else if(!rafCeu)rafCeu=requestAnimationFrame(desenharCeu)});
+
+/* ---------- estrela cadente vira o logo (tempos do splash, sem fade) ---------- */
+const clamp=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>clamp((t-a)/(b-a));
+const oCubic=x=>1-(1-x)**3,oBack=x=>{const c=1.9;return 1+(c+1)*(x-1)**3+c*(x-1)**2},ioSine=x=>-(Math.cos(Math.PI*x)-1)/2;
+const HEAD=36,LEFT=-74,FEATHER=10,FIM=2.2;
+const SX=300,SY=230,K=2.9,EX=SX+44*K,EY=SY;
+function rastro(id,p){const g=$(id);if(p<=0){g.setAttribute('x1',300);g.setAttribute('x2',300.01);return}const x=HEAD+(LEFT-HEAD)*oCubic(p);g.setAttribute('x1',x-(p<1?FEATHER:.01));g.setAttribute('x2',x)}
+function pose(T){
+ const t=T-.5,mp=seg(t,-.5,0),m=$('meteoro');
+ if(t<.05){const e=mp**1.6,sx=-60,sy=-40,hx=sx+(EX-sx)*e,hy=sy+(EY-sy)*e,dx=EX-sx,dy=EY-sy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,len=120+110*e,w=3;
+  m.setAttribute('opacity',1);$('mcauda').setAttribute('d',`M${hx-ux*len},${hy-uy*len} L${hx-uy*w},${hy+ux*w} L${hx+ux*4},${hy+uy*4} L${hx+uy*w},${hy-ux*w}Z`);
+  const c=$('cauda');c.setAttribute('x1',hx-ux*len);c.setAttribute('y1',hy-uy*len);c.setAttribute('x2',hx);c.setAttribute('y2',hy)}
+ else m.setAttribute('opacity',0);
+ const sp=seg(t,0,.55),s=sp<=0?0:.08+.92*oBack(sp);
+ $('estrela').setAttribute('transform',`translate(44 0) scale(${s}) rotate(${-40*(1-oCubic(sp))}) translate(-44 0)`);
+ $('estrela').setAttribute('opacity',clamp(sp*4));
+ const h=seg(t,.15,.4),hd=seg(t,.4,1.1);
+ $('halo1').setAttribute('opacity',h*(1-hd)*.9);$('halo1').setAttribute('r',20+30*oCubic(h));
+ const pm=seg(t,.35,.85);rastro('g0',pm);$('r0').setAttribute('width',pm<1?140:200);rastro('g1',seg(t,.45,.95));rastro('g2',seg(t,.55,1.05));
+ $('brilho').setAttribute('opacity',.85*ioSine(seg(t,1,1.15))*(1-ioSine(seg(t,1.15,1.6))));
+}
+let t0=null,rafLogo=null;
+function quadro(now){if(t0===null)t0=now;const T=Math.min((now-t0)/1000,FIM+.5);pose(T);if(T<FIM+.5)rafLogo=requestAnimationFrame(quadro)}
+function tocar(){cancelAnimationFrame(rafLogo);if(reduzido){pose(FIM+.5);return}t0=null;pose(0);rafLogo=requestAnimationFrame(quadro)}
+$('rever').addEventListener('click',tocar);
+if(reduzido)$('rever').hidden=true;
+tocar();
+}
+</script>
 </body>
 </html>
